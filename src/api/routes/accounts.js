@@ -24,10 +24,16 @@ router.get('/', async (req, res, next) => {
  */
 router.get('/:id', async (req, res, next) => {
     try {
-          // BUG: Missing validation for req.params.id
-          // If id is 'null', 'undefined', or empty, this throws a CastError
-          // that produces a confusing error message instead of a clean 400
-          const account = await accountService.getAccount(req.params.id);
+          const { id } = req.params;
+          // Reject missing, empty, or literal "null"/"undefined" path segments
+          if (!id || id === 'null' || id === 'undefined') {
+                  return res.status(400).json({
+                            error: 'Validation Error',
+                            message: 'A valid account id is required',
+                          });
+                }
+
+          const account = await accountService.getAccount(id);
 
           // BUG: No ownership check - any authenticated user can view any account
           res.json({ data: account });
